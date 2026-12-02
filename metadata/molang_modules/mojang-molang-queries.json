@@ -1082,7 +1082,7 @@
       ]
     },
     {
-      "description": "Returns the total cooldown time in seconds for the item held or worn by the specified equipment slot name (and if required second numerical slot id), otherwise returns 0. Uses the same name and id that the replaceitem command takes when querying entities.",
+      "description": "Returns the total cooldown time in seconds for the item held or worn by the specified equipment slot name (and if required second numerical slot id), otherwise returns 0. Uses the same name and id that the replaceitem command takes when querying entities, and also accepts 'main_hand' and 'off_hand'.",
       "max_args": 2,
       "min_args": 1,
       "name": "query.cooldown_time",
@@ -1097,7 +1097,7 @@
       ]
     },
     {
-      "description": "Returns the cooldown time remaining in seconds for specified cooldown type or the item held or worn by the specified equipment slot name (and if required second numerical slot id), otherwise returns 0. Uses the same name and id that the replaceitem command takes when querying entities. Returns highest cooldown if no parameters are supplied.",
+      "description": "Returns the cooldown time remaining in seconds for specified cooldown type or the item held or worn by the specified equipment slot name (and if required second numerical slot id), otherwise returns 0. Uses the same name and id that the replaceitem command takes when querying entities, and also accepts 'main_hand' and 'off_hand'. Returns highest cooldown if no parameters are supplied.",
       "max_args": 2,
       "min_args": 0,
       "name": "query.cooldown_time_remaining",
@@ -1297,6 +1297,66 @@
       ]
     },
     {
+      "description": "Takes a boolean environment attribute name. Returns its resolved value as 0.0 or 1.0 at the owning entity's root position and dimension. Uses the registered default when no layer contributes. Invalid names, types, or entity contexts log an error and return 0.0.",
+      "max_args": 1,
+      "min_args": 1,
+      "name": "query.environment_attribute_bool",
+      "return_type": "bool",
+      "version_ranges": [
+        {
+          "first_version": "0.0.0",
+          "query_sets": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Takes a color environment attribute name. Returns its resolved value as a struct with '.r', '.g', '.b', and '.a' members at the owning entity's root position and dimension. Assign the result to a variable before accessing its members. Uses the registered default when no layer contributes. Invalid names, types, or entity contexts log an error and return zero in every channel.",
+      "max_args": 1,
+      "min_args": 1,
+      "name": "query.environment_attribute_color",
+      "return_type": "member_array",
+      "version_ranges": [
+        {
+          "first_version": "0.0.0",
+          "query_sets": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Takes a float environment attribute name. Returns its resolved value at the owning entity's root position and dimension. Uses the registered default when no layer contributes. Invalid names, types, or entity contexts log an error and return 0.0.",
+      "max_args": 1,
+      "min_args": 1,
+      "name": "query.environment_attribute_float",
+      "return_type": "float",
+      "version_ranges": [
+        {
+          "first_version": "0.0.0",
+          "query_sets": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Takes a string environment attribute name. Returns its resolved value for string comparisons at the owning entity's root position and dimension. Uses the registered default when no layer contributes. Invalid names, types, or entity contexts log an error and return ''.",
+      "max_args": 1,
+      "min_args": 1,
+      "name": "query.environment_attribute_string",
+      "return_type": "hash_type_64",
+      "version_ranges": [
+        {
+          "first_version": "0.0.0",
+          "query_sets": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
       "description": "Returns the number of equipped armor pieces for an actor from 0 to 5, not counting items held in hands. (To query for hand slots, use query.is_item_equipped or query.is_item_name_any).",
       "max_args": 0,
       "min_args": 0,
@@ -1312,7 +1372,7 @@
       ]
     },
     {
-      "description": "Takes a slot name followed by any tag you want to check for in the form of 'tag_name' and returns 1 if all of the tags are on that equipped item, 0 otherwise.",
+      "description": "Takes an equipment slot name (see the replaceitem command, or 'main_hand' and 'off_hand') followed by any tag you want to check for in the form of 'tag_name' and returns 1 if all of the tags are on that equipped item, 0 otherwise.",
       "max_args": 1,
       "min_args": 0,
       "name": "query.equipped_item_all_tags",
@@ -1327,7 +1387,7 @@
       ]
     },
     {
-      "description": "Takes a slot name followed by any tag you want to check for in the form of 'tag_name' and returns 0 if none of the tags are on that equipped item or 1 if at least 1 tag exists.",
+      "description": "Takes an equipment slot name (see the replaceitem command, or 'main_hand' and 'off_hand') followed by any tag you want to check for in the form of 'tag_name' and returns 0 if none of the tags are on that equipped item or 1 if at least 1 tag exists.",
       "max_args": 1,
       "min_args": 0,
       "name": "query.equipped_item_any_tag",
@@ -1342,7 +1402,7 @@
       ]
     },
     {
-      "description": "Takes the desired hand slot as a parameter (0 or 'main_hand' for main hand, 1 or 'off_hand' for off hand), and returns whether the item is an attachable or not.",
+      "description": "Takes the desired hand slot as a parameter (0, 'main_hand' or 'slot.weapon.mainhand' for main hand, 1, 'off_hand' or 'slot.weapon.offhand' for off hand), and returns whether the item is an attachable or not.",
       "max_args": 1,
       "min_args": 1,
       "name": "query.equipped_item_is_attachable",
@@ -1471,7 +1531,7 @@
       ]
     },
     {
-      "description": "DEPRECATED (Use query.is_item_name_any instead if possible so names can be changed later without breaking content.) Returns the name of the Item in the specified hand slot, or '' if empty. Takes two optional parameters: The first to specify hand slot (0 or 'main_hand' for main hand, 1 or 'off_hand' for off-hand. Defaults to main hand). The second parameter allows selecting the currently equipped item over the rendered item in a first-person context. These will only be different during item swap animations where the previously held item is still rendered while animating out.",
+      "description": "DEPRECATED (Use query.is_item_name_any instead if possible so names can be changed later without breaking content.) Returns the name of the Item in the specified hand slot, or '' if empty. Takes two optional parameters: The first to specify hand slot (0, 'main_hand' or 'slot.weapon.mainhand' for main hand, 1, 'off_hand' or 'slot.weapon.offhand' for off hand. Defaults to main hand). The second parameter allows selecting the currently equipped item over the rendered item in a first-person context. These will only be different during item swap animations where the previously held item is still rendered while animating out.",
       "max_args": 2,
       "min_args": 0,
       "name": "query.get_equipped_item_name",
@@ -2282,7 +2342,7 @@
       ]
     },
     {
-      "description": "Returns 1.0 if the specified held or worn item has the specified cooldown category, otherwise returns 0.0. First argument is the cooldown name to check for, second argument is the equipment slot name, and if required third argument is the numerical slot id. For second and third arguments, uses the same name and id that the replaceitem command takes when querying entities.",
+      "description": "Returns 1.0 if the specified held or worn item has the specified cooldown category, otherwise returns 0.0. First argument is the cooldown name to check for, second argument is the equipment slot name, and if required third argument is the numerical slot id. For second and third arguments, uses the same name and id that the replaceitem command takes when querying entities, and also accepts 'main_hand' and 'off_hand'.",
       "max_args": 2,
       "min_args": 1,
       "name": "query.is_cooldown_category",
@@ -2705,7 +2765,7 @@
       ]
     },
     {
-      "description": "Takes one optional hand slot as a parameter (0 or 'main_hand' for main hand, 1 or 'off_hand' for off hand), and returns 1.0 if there is an item in the requested slot (defaulting to the main hand if no parameter is supplied), otherwise returns 0.0.",
+      "description": "Takes one optional hand slot as a parameter (0, 'main_hand' or 'slot.weapon.mainhand' for main hand, 1, 'off_hand' or 'slot.weapon.offhand' for off hand), and returns 1.0 if there is an item in the requested slot (defaulting to the main hand if no parameter is supplied), otherwise returns 0.0.",
       "max_args": 1,
       "min_args": 0,
       "name": "query.is_item_equipped",
@@ -2720,7 +2780,7 @@
       ]
     },
     {
-      "description": "Takes an equipment slot name (see the replaceitem command) and an optional slot index value. (The slot index is required for slot names that have multiple slots, for example 'slot.hotbar'.) After that, takes one or more full name (with 'namespace:') strings to check for. Returns 1.0 if an item in the specified slot has any of the specified names, otherwise returns 0.0. An empty string '' can be specified to check for an empty slot. Note that querying slot.enderchest, slot.saddle, slot.armor, or slot.chest will only work in behavior packs. A preferred query to query.get_equipped_item_name, as it can be adjusted by Mojang to avoid breaking content if names are changed.",
+      "description": "Takes an equipment slot name (see the replaceitem command, or 'main_hand' and 'off_hand') and an optional slot index value. (The slot index is required for slot names that have multiple slots, for example 'slot.hotbar'.) After that, takes one or more full name (with 'namespace:') strings to check for. Returns 1.0 if an item in the specified slot has any of the specified names, otherwise returns 0.0. An empty string '' can be specified to check for an empty slot. Note that querying slot.enderchest, slot.saddle, slot.armor, or slot.chest will only work in behavior packs. A preferred query to query.get_equipped_item_name, as it can be adjusted by Mojang to avoid breaking content if names are changed.",
       "min_args": 2,
       "name": "query.is_item_name_any",
       "return_type": "bool",
@@ -3545,7 +3605,7 @@
       ]
     },
     {
-      "description": "Takes one optional hand slot as a parameter (0 or 'main_hand' for main hand, 1 or 'off_hand' for off hand), and returns 1.0 if the item is charged in the requested slot (defaulting to the main hand if no parameter is supplied), otherwise returns 0.0.",
+      "description": "Takes one optional hand slot as a parameter (0, 'main_hand' or 'slot.weapon.mainhand' for main hand, 1, 'off_hand' or 'slot.weapon.offhand' for off hand), and returns 1.0 if the item is charged in the requested slot (defaulting to the main hand if no parameter is supplied), otherwise returns 0.0.",
       "max_args": 1,
       "min_args": 0,
       "name": "query.item_is_charged",
@@ -3574,7 +3634,7 @@
       ]
     },
     {
-      "description": "Returns the amount of time an item has left to use, else 0.0 if it doesn't make sense. Item queried is specified by the slot name 'main_hand' or 'off_hand'. Time remaining is normalized using the normalization value, only if one is given, else it is returned in seconds.",
+      "description": "Returns the amount of time an item has left to use, else 0.0 if it doesn't make sense. Item queried is specified by the slot name 'main_hand' or 'slot.weapon.mainhand', or 'off_hand' or 'slot.weapon.offhand'. Time remaining is normalized using the normalization value, only if one is given, else it is returned in seconds.",
       "min_args": 0,
       "name": "query.item_remaining_use_duration",
       "return_type": "float",
