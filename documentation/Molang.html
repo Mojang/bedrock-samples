@@ -1207,7 +1207,7 @@ Query Functions are operators that access a wide variety of information. They ca
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.get_equipped_item_name</td>
-<td style="border-style:solid; border-width:3; padding:7px">DEPRECATED (Use query.is_item_name_any instead if possible so names can be changed later without breaking content.) Takes one optional hand slot as a parameter (0 or 'main_hand' for main hand, 1 or 'off_hand' for off hand), and a second parameter (0=default) if you would like the equipped item or any non-zero number for the currently rendered item, and returns the name of the item in the requested slot (defaulting to the main hand if no parameter is supplied) if there is one, otherwise returns ''.</br></td>
+<td style="border-style:solid; border-width:3; padding:7px">DEPRECATED (Use query.is_item_name_any instead if possible so names can be changed later without breaking content.) Returns the name of the Item in the specified hand slot, or '' if empty. Takes two optional parameters: The first to specify hand slot (0 or 'main_hand' for main hand, 1 or 'off_hand' for off-hand. Defaults to main hand). The second parameter allows selecting the currently equipped item over the rendered item in a first-person context. These will only be different during item swap animations where the previously held item is still rendered while animating out.</br></td>
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.get_level_seed_based_fraction</td>
@@ -1491,7 +1491,7 @@ Query Functions are operators that access a wide variety of information. They ca
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.is_first_person</td>
-<td style="border-style:solid; border-width:3; padding:7px">Returns 1.0 if the entity is being rendered in first person mode, else it returns 0.0.</br></td>
+<td style="border-style:solid; border-width:3; padding:7px">DEPRECATED (Use 'variable.is_first_person'): Always returns 0.0.</br></td>
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.is_ghost</td>
@@ -1655,7 +1655,7 @@ Query Functions are operators that access a wide variety of information. They ca
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.is_riding</td>
-<td style="border-style:solid; border-width:3; padding:7px">Returns 1.0 if the entity is riding, else it returns 0.0.</br></td>
+<td style="border-style:solid; border-width:3; padding:7px">Returns 1.0 if the entity is riding a vehicle or sitting on a block, else it returns 0.0.</br></td>
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.is_riding_any_entity_of_type</td>
@@ -1791,7 +1791,7 @@ Query Functions are operators that access a wide variety of information. They ca
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.item_max_use_duration</td>
-<td style="border-style:solid; border-width:3; padding:7px">Returns the maximum amount of time the item can be used, else 0.0 if it doesn't make sense.</br></td>
+<td style="border-style:solid; border-width:3; padding:7px">Returns the maximum use duration of the item in use, falling back to the mainhand item when idle, or 0.0 if no item is available.</br></td>
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.item_remaining_use_duration</td>
@@ -1807,19 +1807,19 @@ Query Functions are operators that access a wide variety of information. They ca
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.kinetic_weapon_damage_duration</td>
-<td style="border-style:solid; border-width:3; padding:7px">Returns the "max_duration" value of "damage_conditions" from the main-hand item's "minecraft:kinetic_weapon" component, or 0 if the component is not present.</br></td>
+<td style="border-style:solid; border-width:3; padding:7px">Returns the "max_duration" value of "damage_conditions" from the active-hand item's "minecraft:kinetic_weapon" component. Returns 0 if the component is not present.</br></td>
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.kinetic_weapon_delay</td>
-<td style="border-style:solid; border-width:3; padding:7px">Returns the "delay" value from the main-hand item's "minecraft:kinetic_weapon" component, or 0 if the component is not present.</br></td>
+<td style="border-style:solid; border-width:3; padding:7px">Returns the "delay" value from the active-hand item's "minecraft:kinetic_weapon" component. Returns 0 if the component is not present.</br></td>
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.kinetic_weapon_dismount_duration</td>
-<td style="border-style:solid; border-width:3; padding:7px">Returns the "max_duration" value of "dismount_conditions" from the main-hand item's "minecraft:kinetic_weapon" component, or 0 if the component is not present.</br></td>
+<td style="border-style:solid; border-width:3; padding:7px">Returns the "max_duration" value of "dismount_conditions" from the active-hand item's "minecraft:kinetic_weapon" component. Returns 0 if the component is not present.</br></td>
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.kinetic_weapon_knockback_duration</td>
-<td style="border-style:solid; border-width:3; padding:7px">Returns the "max_duration" value of "knockback_conditions" from the main-hand item's "minecraft:kinetic_weapon" component, or 0 if the component is not present.</br></td>
+<td style="border-style:solid; border-width:3; padding:7px">Returns the "max_duration" value of "knockback_conditions" from the active-hand item's "minecraft:kinetic_weapon" component. Returns 0 if the component is not present.</br></td>
 </tr>
 <tr>
 <td style="border-style:solid; border-width:3; padding:7px">query.last_frame_time</td>
@@ -2182,6 +2182,15 @@ Query Functions are operators that access a wide variety of information. They ca
 
 <h1><p id="List of Experimental Entity Queries">List of Experimental Entity Queries</p></h1>
 
+<h2></h2>
+
+<table border="1" style="width:100%; border-style:solid; border-collapse:collapse; border-width:3;">
+<tr> <th style="border-style:solid; border-width:3;">Name</th> <th style="border-style:solid; border-width:3;">Description</th> </tr>
+<tr>
+<td style="border-style:solid; border-width:3; padding:7px">query.is_laying</td>
+<td style="border-style:solid; border-width:3; padding:7px">(EXPERIMENTAL. Enable 'Beta APIs' to use.) Returns 1.0 if the entity is laying on a block, else it returns 0.0.</br></td>
+</tr>
+</table>
 <a href="#Index">Back to top</a><br><br>
 
 <br><br>
