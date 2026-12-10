@@ -48,8 +48,34 @@
                     "rotation": [ "query.target_x_rotation", "query.target_y_rotation + 180", 0.0 ]
                 },
                 // Keep offhand attachment transforms active when a map/photo replaces the mainhand pose.
+                "leftarm": {
+                    "position": [
+                        "variable.offhand_uses_mirrored_pose ? -13.5 : 0.0",
+                        "variable.offhand_uses_mirrored_pose ? -10.0 : 0.0",
+                        "variable.offhand_uses_mirrored_pose ? 12.0 : 0.0"
+                    ],
+                    "rotation": [
+                        "variable.offhand_uses_mirrored_pose ? 95.0 + variable.is_using_vr * 7.5 : 0.0",
+                        "variable.offhand_uses_mirrored_pose ? 45.0 - variable.is_using_vr * 7.5 : 0.0",
+                        "variable.offhand_uses_mirrored_pose ? -115.0 + variable.is_using_vr * 2.5 : 0.0"
+                    ],
+                    "scale": [
+                        "variable.hide_offhand_arm ? 0.0 : 1.0",
+                        "variable.hide_offhand_arm ? 0.0 : 1.0",
+                        "variable.hide_offhand_arm ? 0.0 : 1.0"
+                    ]
+                },
                 "leftitem": {
-                    "position": [ 0.0, "q.get_default_bone_pivot('leftarm',1) - q.get_default_bone_pivot('leftitem',1) - 7.0", "-q.get_default_bone_pivot('leftitem',2)" ]
+                    "position": [
+                        "variable.offhand_spear_equipped ? 1.5 : 0.0",
+                        "q.get_default_bone_pivot('leftarm',1) - q.get_default_bone_pivot('leftitem',1) - 7.0 + (variable.offhand_spear_equipped ? 2.0 : 0.0)",
+                        "-q.get_default_bone_pivot('leftitem',2) + (variable.offhand_spear_equipped ? 3.5 : 0.0)"
+                    ],
+                    "rotation": [
+                        "variable.offhand_spear_equipped ? 45.0 : 0.0",
+                        "variable.offhand_spear_equipped ? -55.0 : 0.0",
+                        "variable.offhand_spear_equipped ? 12.5 : 0.0"
+                    ]
                 }
             }
         },
@@ -57,15 +83,37 @@
             "loop": true,
             "override_previous_animation": true,
             "bones": {
-                "leftarm": {
-                    "position": [ "1.5 - variable.item_use_normalized * 3.5", "-3.799999952316284 + variable.short_arm_offset_left", "8.25 - (1 - variable.item_use_normalized)" ],
-                    "rotation": [ 165.0, -60.0, 45.0 ],
-                    "scale": [ 0.4, 0.4, 0.4 ]
+                "leftitem": {
+                    "position": [ 0.0, "v.offhand_crossbow_active ? 2.0 : 0.0", "v.offhand_crossbow_active ? 2.5 - q.item_remaining_use_duration('off_hand', 1.0) * 1.5 : 0.0" ],
+                    "rotation": [ "v.offhand_crossbow_active ? -20.0 : 0.0", "v.offhand_crossbow_active ? 15.0 : 0.0", "v.offhand_crossbow_active ? 30.0 : 0.0" ],
+                    "scale": [ 1.0, "v.offhand_crossbow_active ? 1.15 - q.item_remaining_use_duration('off_hand', 1.0) * 0.15 : 1.0", 1.0 ]
                 },
                 "rightitem": {
-                    "position": [ 0.0, 2.0, "2.5 - query.item_remaining_use_duration('main_hand', 1.0) * 1.5" ],
-                    "rotation": [ -20.0, -15.0, -30.0 ],
-                    "scale": [ 1.0, "1.15 - query.item_remaining_use_duration('main_hand', 1.0) * 0.15", 1.0 ]
+                    "position": [ 0.0, "v.offhand_crossbow_active ? 0.0 : 2.0", "v.offhand_crossbow_active ? 0.0 : 2.5 - query.item_remaining_use_duration('main_hand', 1.0) * 1.5" ],
+                    "rotation": [ "v.offhand_crossbow_active ? 0.0 : -20.0", "v.offhand_crossbow_active ? 0.0 : -15.0", "v.offhand_crossbow_active ? 0.0 : -30.0" ],
+                    "scale": [ 1.0, "v.offhand_crossbow_active ? 1.0 : 1.15 - query.item_remaining_use_duration('main_hand', 1.0) * 0.15", 1.0 ]
+                }
+            }
+        },
+        "animation.player.first_person.mainhand_crossbow_pull": {
+            "loop": true,
+            "override_previous_animation": true,
+            "bones": {
+                "leftarm": {
+                    "position": [ "1.5 - v.crossbow_pull_remaining * 3.5", "-3.8 + v.short_arm_offset_left", "7.25 + v.crossbow_pull_remaining" ],
+                    "rotation": [ 165.0, -60.0, 45.0 ],
+                    "scale": [ 0.4, 0.4, 0.4 ]
+                }
+            }
+        },
+        "animation.player.first_person.offhand_crossbow_pull": {
+            "loop": true,
+            "override_previous_animation": true,
+            "bones": {
+                "rightarm": {
+                    "position": [ "-1.5 + v.crossbow_pull_remaining * 3.5", "-3.8 + v.short_arm_offset_right", "7.25 + v.crossbow_pull_remaining" ],
+                    "rotation": [ 165.0, 60.0, -45.0 ],
+                    "scale": [ 0.4, 0.4, 0.4 ]
                 }
             }
         },
@@ -73,7 +121,11 @@
             "loop": true,
             "bones": {
                 "rightitem": {
-                    "position": [ "query.get_equipped_item_name('off_hand') == 'shield' ? -4.0 : 0.0", 0.0, 0.0 ]
+                    // Match Java's loaded first-person pose in arm space, centered beneath the reticle.
+                    "position": [ -4.15, 8.79, -14.52 ],
+                    "rotation": [ 4.23, -1.88, -4.13 ],
+                    // Java's item scale (0.68) divided by Bedrock's player scale (0.9375).
+                    "scale": [ 0.7253, 0.7253, 0.7253 ]
                 }
             }
         },
@@ -81,9 +133,13 @@
             "loop": true,
             "override_previous_animation": false,
             "bones": {
+                "leftitem": {
+                    "position": [ 0.0, 0.0, 0.0 ],
+                    "rotation": [ 0.0, 0.0, 0.0 ]
+                },
                 "rightitem": {
-                    "position": [ -1.5, 2.0, 3.5 ],
-                    "rotation": [ 45.0, 55.0, -12.5 ]
+                    "position": [ "v.offhand_melee_spear_equipped ? 0.0 : -1.5", "v.offhand_melee_spear_equipped ? 0.0 : 2.0", "v.offhand_melee_spear_equipped ? 0.0 : 3.5" ],
+                    "rotation": [ "v.offhand_melee_spear_equipped ? 0.0 : 45.0", "v.offhand_melee_spear_equipped ? 0.0 : 55.0", "v.offhand_melee_spear_equipped ? 0.0 : -12.5" ]
                 }
             }
         },
@@ -91,9 +147,13 @@
             "loop": true,
             "override_previous_animation": false,
             "bones": {
+                "leftitem": {
+                    "position": [ "v.offhand_melee_spear_equipped ? -v.fp_melee_spear_use_item_position_x : 0.0", "v.offhand_melee_spear_equipped ? v.fp_melee_spear_use_item_position_y : 0.0", "v.offhand_melee_spear_equipped ? v.fp_melee_spear_use_item_position_z : 0.0" ],
+                    "rotation": [ 0.0, "v.offhand_melee_spear_equipped ? -v.fp_melee_spear_use_item_rotation_y : 0.0", "v.offhand_melee_spear_equipped ? -v.fp_melee_spear_use_item_rotation_z : 0.0" ]
+                },
                 "rightitem": {
-                    "position": [ "-1.5 + v.fp_melee_spear_use_item_position_x", "2.0 + v.fp_melee_spear_use_item_position_y", "3.5 + v.fp_melee_spear_use_item_position_z" ],
-                    "rotation": [ 45.0, "55.0 + v.fp_melee_spear_use_item_rotation_y", "-12.5 + v.fp_melee_spear_use_item_rotation_z" ]
+                    "position": [ "v.offhand_melee_spear_equipped ? 0.0 : -1.5 + v.fp_melee_spear_use_item_position_x", "v.offhand_melee_spear_equipped ? 0.0 : 2.0 + v.fp_melee_spear_use_item_position_y", "v.offhand_melee_spear_equipped ? 0.0 : 3.5 + v.fp_melee_spear_use_item_position_z" ],
+                    "rotation": [ "v.offhand_melee_spear_equipped ? 0.0 : 45.0", "v.offhand_melee_spear_equipped ? 0.0 : 55.0 + v.fp_melee_spear_use_item_rotation_y", "v.offhand_melee_spear_equipped ? 0.0 : -12.5 + v.fp_melee_spear_use_item_rotation_z" ]
                 }
             }
         },
@@ -111,8 +171,11 @@
             "loop": true,
             "override_previous_animation": false,
             "bones": {
-                "rightitem": {
+                "leftitem": {
                     "position": [ 0.0, "variable.bob_animation * math.sin(q.life_time * 45.0) * 0.5", 0.0 ]
+                },
+                "rightitem": {
+                    "position": [ 0.0, "v.mainhand_crossbow_charged ? 0.0 : variable.bob_animation * math.sin(q.life_time * 45.0) * 0.5", 0.0 ]
                 }
             }
         },
@@ -180,7 +243,7 @@
             "loop": true,
             "bones": {
                 "leftarm": {
-                    "position": [ 0.0, "(query.get_equipped_item_name('off_hand') == 'filled_map' || query.get_equipped_item_name('off_hand') == 'shield') ? 0.0 : -10.0 * (1.0 - context.player_offhand_arm_height)", 0.0 ]
+                    "position": [ 0.0, "v.keep_offhand_spear_static || q.is_item_name_any('slot.weapon.offhand', 'minecraft:filled_map') ? 0.0 : -10.0 * (1.0 - context.player_offhand_arm_height)", 0.0 ]
                 },
                 "rightarm": {
                     "position": [ 0.0, "-10.0 * (1.0 - variable.player_arm_height)", 0.0 ]
@@ -194,7 +257,7 @@
                     "position": [ 0.0, "-10.0 * (1.0 - context.player_offhand_arm_height)", 0.0 ]
                 },
                 "rightarm": {
-                    "position": [ 0.0, "query.get_equipped_item_name('off_hand') != 'shield' ? -10.0 * (1.0 - variable.player_arm_height) : 0.0", 0.0 ]
+                    "position": [ 0.0, "q.is_item_name_any('slot.weapon.mainhand', 'minecraft:shield') ? -10.0 * (1.0 - variable.player_arm_height) : 0.0", 0.0 ]
                 }
             }
         },
@@ -211,7 +274,7 @@
             "loop": true,
             "bones": {
                 "leftarm": {
-                    "position": [ "math.sin(-query.walk_distance * 180.0) * variable.hand_bob * 9.75", "-math.abs(math.cos(-query.walk_distance * 180.0)) * variable.hand_bob * 15.0 + variable.short_arm_offset_left", 0.0 ]
+                    "position": [ "v.keep_offhand_spear_static ? 0.0 : math.sin(-query.walk_distance * 180.0) * variable.hand_bob * 9.75", "v.keep_offhand_spear_static ? 0.0 : -math.abs(math.cos(-query.walk_distance * 180.0)) * variable.hand_bob * 15.0 + variable.short_arm_offset_left", 0.0 ]
                 },
                 "rightarm": {
                     "position": [ "math.sin(-query.walk_distance * 180.0) * variable.hand_bob * 9.75", "-math.abs(math.cos(-query.walk_distance * 180.0)) * variable.hand_bob * 15.0 + variable.short_arm_offset_right", 0.0 ]

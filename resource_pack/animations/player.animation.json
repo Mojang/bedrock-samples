@@ -13,13 +13,21 @@
             "loop": true,
             "bones": {
                 "body": {
-                    "rotation": [ 0.0, "variable.attack_body_rot_y", 0.0 ]
+                    "rotation": [ 0.0, "variable.attack_body_rot_y - math.sin(360.0 * math.sqrt(variable.left_arm_attack_time)) * 10.0", 0.0 ]
                 },
                 "leftarm": {
-                    "rotation": [ "-(math.sin((1 - math.pow((1 - variable.attack_time), 4)) * 180) * 1.2 + math.sin(variable.attack_time * 180)) * 10.0", 0.0, 0.0 ]
+                    "rotation": [
+                        "-(math.sin((1 - math.pow((1 - variable.attack_time), 4)) * 180) * 1.2 + math.sin(variable.attack_time * 180)) * 10.0 - (math.sin((1 - math.pow((1 - variable.left_arm_attack_time), 4)) * 180) * 1.2 + math.sin(variable.left_arm_attack_time * 180)) * 30.0",
+                        "math.sin((1 - math.pow((1 - variable.left_arm_attack_time), 4)) * 180) ? (-90.0 * math.sin((1 - math.pow((1 - variable.left_arm_attack_time), 4)) * 180)) + 30.0 : 0.0",
+                        0.0
+                    ]
                 },
                 "rightarm": {
-                    "rotation": [ "-(math.sin((1 - math.pow((1 - variable.attack_time), 4)) * 180) * 1.2 + math.sin(variable.attack_time * 180)) * 30.0", "-(math.sin((1 - math.pow((1 - variable.attack_time), 4)) * 180) ? (-90.0 * math.sin((1 - math.pow((1 - variable.attack_time), 4)) * 180)) + 30.0 : 0.0)", 0.0 ]
+                    "rotation": [
+                        "-(math.sin((1 - math.pow((1 - variable.attack_time), 4)) * 180) * 1.2 + math.sin(variable.attack_time * 180)) * 30.0 - (math.sin((1 - math.pow((1 - variable.left_arm_attack_time), 4)) * 180) * 1.2 + math.sin(variable.left_arm_attack_time * 180)) * 10.0",
+                        "-(math.sin((1 - math.pow((1 - variable.attack_time), 4)) * 180) ? (-90.0 * math.sin((1 - math.pow((1 - variable.attack_time), 4)) * 180)) + 30.0 : 0.0)",
+                        0.0
+                    ]
                 }
             }
         },
@@ -55,18 +63,29 @@
             }
         },
         "animation.player.bow_equipped": {
-            "loop": true,
-            "bones": {
-                "leftarm": {
-                    "rotation": [ "-90.0 + query.target_x_rotation - query.is_sneaking * 15.0 - this", "27.5 + query.target_y_rotation", 0.0 ]
-                },
-                "rightarm": {
-                    "rotation": [ "-90.0 + query.target_x_rotation - query.is_sneaking * 15.0 - this", "-5.0 + query.target_y_rotation", 0.0 ]
-                },
-                "rightitem": {
-                    "rotation": [ 0.0, -10.0, 0.0 ]
-                }
+          "loop": true,
+          "bones": {
+            "leftarm": {
+              "rotation": [
+                "-90.0 + q.target_x_rotation - q.is_sneaking * 15.0 - this",
+                "v.using_off_hand ? 5.0 + q.target_y_rotation : 27.5 + q.target_y_rotation",
+                0.0
+              ]
+            },
+            "rightarm": {
+              "rotation": [
+                "-90.0 + q.target_x_rotation - q.is_sneaking * 15.0 - this",
+                "v.using_off_hand ? -27.5 + q.target_y_rotation : -5.0 + q.target_y_rotation",
+                0.0
+              ]
+            },
+            "leftitem": {
+              "rotation": [ 0.0, "v.using_off_hand ? 10.0 : 0.0", 0.0 ]
+            },
+            "rightitem": {
+              "rotation": [ 0.0, "v.using_off_hand ? 0.0 : -10.0", 0.0 ]
             }
+          }
         },
         "animation.player.cape": {
             "loop": true,
@@ -78,27 +97,42 @@
             }
         },
         "animation.player.crossbow_equipped": {
-            "loop": true,
-            "bones": {
-                "leftarm": {
-                    "position": [ 0.0, 0.0, 0.5 ],
-                    "rotation": [ "-this - 65.0 - (1.0 - variable.item_use_normalized) * 5.0", "-this + (1.0 - variable.item_use_normalized) * 30.0", "-this + 20.0 + (1.0 - variable.item_use_normalized) * 10.0" ]
-                },
-                "rightarm": {
-                    "rotation": [ "- 60.0 - this", "- 45.0 - this", "- 2.5 - this" ]
-                }
+          "loop": true,
+          "bones": {
+            "leftarm": {
+              "rotation": [
+                "v.using_off_hand ? -55.623 - this : math.lerp(-55.623, -90.0, 1.0 - q.item_remaining_use_duration('main_hand', 1.0)) - this",
+                "v.using_off_hand ? 45.837 - this : math.lerp(22.918, 48.701, 1.0 - q.item_remaining_use_duration('main_hand', 1.0)) - this",
+                "-this"
+              ]
+            },
+            "rightarm": {
+              "rotation": [
+                "v.using_off_hand ? math.lerp(-55.623, -90.0, 1.0 - q.item_remaining_use_duration('off_hand', 1.0)) - this : -55.623 - this",
+                "v.using_off_hand ? -math.lerp(22.918, 48.701, 1.0 - q.item_remaining_use_duration('off_hand', 1.0)) - this : -45.837 - this",
+                "-this"
+              ]
             }
+          }
         },
         "animation.player.crossbow_hold": {
-            "loop": true,
-            "bones": {
-                "leftarm": {
-                    "rotation": [ "query.is_swimming ? 0.0 : -93.0 + query.target_x_rotation - query.is_sneaking * 27.0 -this", "query.is_swimming ? 0.0 : 42.0 + math.clamp(query.target_y_rotation, -45.0, 5.0) -this", "query.is_sneaking * -15.0" ]
-                },
-                "rightarm": {
-                    "rotation": [ "query.is_swimming ? 0.0 : -93.0 + query.target_x_rotation - query.is_sneaking * 27.0 -this", "query.is_swimming ? 0.0 : math.clamp(query.target_y_rotation, -60.0, 45.0) -this", 0.0 ]
-                }
+          "loop": true,
+          "bones": {
+            "leftarm": {
+              "rotation": [
+                "v.offhand_crossbow_has_priority ? -84.27 + q.target_x_rotation - this : -85.944 + q.target_x_rotation - this",
+                "v.offhand_crossbow_has_priority ? 17.189 + q.target_y_rotation - this : 34.377 + q.target_y_rotation - this",
+                0.0
+              ]
+            },
+            "rightarm": {
+              "rotation": [
+                "v.offhand_crossbow_has_priority && v.using_main_hand && !q.is_item_name_any('slot.weapon.mainhand', 'minecraft:crossbow') ? 0.0 : (v.offhand_crossbow_has_priority ? -85.944 + q.target_x_rotation - this : -84.27 + q.target_x_rotation - this)",
+                "v.offhand_crossbow_has_priority && v.using_main_hand && !q.is_item_name_any('slot.weapon.mainhand', 'minecraft:crossbow') ? 0.0 : (v.offhand_crossbow_has_priority ? -34.377 + q.target_y_rotation - this : -17.189 + q.target_y_rotation - this)",
+                0.0
+              ]
             }
+          }
         },
         "animation.player.melee_spear_attack": {
             "loop": true,
@@ -106,12 +140,22 @@
                 "body": {
                     "rotation": [ 0.0, "v.attack_body_rot_y", 0.0 ]
                 },
+                "leftarm": {
+                    "rotation": [
+                        "v.offhand_spear_equipped ? v.tp_melee_spear_base_arm_rotation_x + q.target_x_rotation - q.is_sneaking * 27.0 - this : 0.0",
+                        "v.offhand_spear_equipped ? -math.clamp(q.target_y_rotation, -60.0, 45.0) - this - v.attack_body_rot_y : 0.0",
+                        0.0
+                    ]
+                },
                 "rightarm": {
                     "rotation": [
                         "v.tp_melee_spear_base_arm_rotation_x + q.target_x_rotation - q.is_sneaking * 27.0 - this + v.tp_melee_spear_attack_arm_rotation_x",
                         "math.clamp(q.target_y_rotation, -60.0, 45.0) - this - v.attack_body_rot_y",
                         0.0
                     ]
+                },
+                "leftitem": {
+                    "position": [ 0.0, "v.offhand_spear_equipped ? -1.5 : 0.0", "v.offhand_spear_equipped ? -1.5 : 0.0" ]
                 },
                 "rightitem": {
                     "position": [ 0.0, -1.5, -1.5 ],
@@ -154,6 +198,15 @@
                 "rightItem": {
                     "scale": 0.7,
                     "position": [ -1.0, 0.0, -2.0 ]
+                }
+            }
+        },
+        "animation.player.holding_heavy_core_offhand": {
+            "loop": true,
+            "bones": {
+                "leftItem": {
+                    "scale": 0.7,
+                    "position": [ 1.0, 0.0, -2.0 ]
                 }
             }
         },
@@ -464,6 +517,35 @@
                 }
             }
         },
+        "animation.player.swim.no_left_arm": {
+            "animation_length": 1.3,
+            "loop": true,
+            "override_previous_animation": true,
+            "bones": {
+                "rightarm": {
+                    "rotation": {
+                        "0": [ 0.0, 180.0, -180.0 ],
+                        "0.7": [ 0.0, 180.0, -287.2 ],
+                        "1.1": [ 90.0, 180.0, -180.0 ],
+                        "1.3": [ 0.0, 180.0, -180.0 ]
+                    }
+                },
+                "root": {
+                    "position": [ 0.0, "(math.sin(query.target_x_rotation) * 17.0 + 5.0) * variable.swim_amount", "(math.cos(query.target_x_rotation) * 17.0) * variable.swim_amount" ],
+                    "rotation": [ "variable.swim_amount * (90 + query.target_x_rotation)", 0.0, 0.0 ]
+                }
+            }
+        },
+        "animation.player.swim.no_arms": {
+            "loop": true,
+            "override_previous_animation": true,
+            "bones": {
+                "root": {
+                    "position": [ 0.0, "(math.sin(query.target_x_rotation) * 17.0 + 5.0) * variable.swim_amount", "(math.cos(query.target_x_rotation) * 17.0) * variable.swim_amount" ],
+                    "rotation": [ "variable.swim_amount * (90 + query.target_x_rotation)", 0.0, 0.0 ]
+                }
+            }
+        },
         "animation.player.swim.legs": {
             "loop": true,
             "override_previous_animation": true,
@@ -541,6 +623,36 @@
                         "1.3": [ 0.0, 180.0, 180.0 ]
                     }
                 },
+                "root": {
+                    "position": [ 0.0, "5.0 * variable.swim_amount", "17.0 * variable.swim_amount" ],
+                    "rotation": [ "variable.swim_amount * 90", 0.0, 0.0 ]
+                }
+            }
+        },
+        "animation.player.crawl.no_left_arm": {
+            "anim_time_update": "query.modified_distance_moved / 15.0",
+            "animation_length": 1.3,
+            "loop": true,
+            "override_previous_animation": true,
+            "bones": {
+                "rightarm": {
+                    "rotation": {
+                        "0": [ 0.0, 180.0, -180.0 ],
+                        "0.7": [ 0.0, 180.0, -287.2 ],
+                        "1.1": [ 90.0, 180.0, -180.0 ],
+                        "1.3": [ 0.0, 180.0, -180.0 ]
+                    }
+                },
+                "root": {
+                    "position": [ 0.0, "5.0 * variable.swim_amount", "17.0 * variable.swim_amount" ],
+                    "rotation": [ "variable.swim_amount * 90", 0.0, 0.0 ]
+                }
+            }
+        },
+        "animation.player.crawl.no_arms": {
+            "loop": true,
+            "override_previous_animation": true,
+            "bones": {
                 "root": {
                     "position": [ 0.0, "5.0 * variable.swim_amount", "17.0 * variable.swim_amount" ],
                     "rotation": [ "variable.swim_amount * 90", 0.0, 0.0 ]
